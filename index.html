@@ -279,7 +279,21 @@
         <div class="vip-card">
           <h4>VIP Picks Access</h4>
           <p>Unlock full VIP selections once your GHS 50.00 MTN MoMo payment is confirmed.</p>
-          <div id="vip-picks-list" class="empty">Submit your payment proof on the right to request VIP access.</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Match</th>
+                  <th>Market</th>
+                  <th>Odds</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="vip-tips-body">
+                <tr><td colspan="4" class="empty">Loading VIP tips...</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
 
         <div class="card" style="margin-bottom:0;">
@@ -418,6 +432,31 @@
         : '<tr><td colspan="4" class="empty">No won picks settled yet.</td></tr>';
     }
 
+    async function loadVipTips() {
+      const { data, error } = await sb
+        .from("vip_tips")
+        .select("match_name, market, odds, status")
+        .order("id", { ascending: false });
+
+      if (error) {
+        console.error(error);
+        return;
+      }
+
+      const tbody = document.getElementById("vip-tips-body");
+      if (!tbody) return;
+
+      tbody.replaceChildren(...(Array.isArray(data) ? data : []).map(row => {
+        const tr = document.createElement("tr");
+        [row.match_name, row.market, row.odds, row.status].forEach(value => {
+          const td = document.createElement("td");
+          td.textContent = value ?? "-";
+          tr.appendChild(td);
+        });
+        return tr;
+      }));
+    }
+
     document.getElementById("momo-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const statusEl = document.getElementById("momo-status");
@@ -445,6 +484,7 @@
     });
 
     loadTips();
+    loadVipTips();
   </script>
 </body>
 </html>
